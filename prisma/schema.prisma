@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String   @id @default(cuid())
+  email      String   @unique
+  name       String
+  jobTitle   String
+  department String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  actas      Acta[]
+}
+
+model Acta {
+  id                           String   @id @default(cuid())
+  fecha                        DateTime
+  codigoProyecto               String
+  razonSocial                  String
+  objetoServicio               String
+  ordenServicioNumero          String
+  contactoProveedor            String
+  valorContratado              Decimal  @db.Decimal(18, 2)
+  numeroContrato               String?
+  fechaInicioServicio          DateTime
+  fechaFinServicioValorizacion DateTime
+  tipoAceptacion               TipoAceptacion
+  porcentajeAceptacion         Int
+  fechaEntrega                 DateTime
+  importeNetoFacturar          Decimal  @db.Decimal(18, 2)
+  requiereInforme              Boolean
+  firmaUsuario                 String
+  firmaJefe                    String
+  firmaGerencia                String
+  firmaProveedor               String
+  userId                       String
+  createdAt                    DateTime @default(now())
+  updatedAt                    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([codigoProyecto])
+  @@index([fecha])
+}
+
+enum TipoAceptacion {
+  PARCIAL
+  TOTAL
+}
